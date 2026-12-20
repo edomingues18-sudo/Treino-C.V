@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Treino C.V — Histórico & Proteção Articular</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ec4899;
+      --accent-dark: #be185d;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      text-align: center;
+      padding: 8px 0 14px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .day-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 4px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .day-title {
+      margin: 0 0 10px;
+      font-size: 1.02rem;
+      color: #f9a8d4;
+    }
+
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-display {
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 68px;
+    }
+
+    .timer-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm:active {
+      opacity: 0.85;
+    }
+
+    .exercise {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exercise.done {
+      border-color: var(--ok);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .ex-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .ex-top input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      margin-top: 2px;
+      accent-color: var(--ok);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .ex-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .ex-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ex-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-left: 34px;
+    }
+
+    .ex-input-row label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .ex-input-row input[type="number"] {
+      width: 96px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .pain-alert {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      font-size: 0.82rem;
+    }
+
+    textarea, select, input[type="month"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary:active {
+      background: var(--accent-dark);
+    }
+
+    .status-msg {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--ok);
+      margin-top: 8px;
+      min-height: 20px;
+    }
+
+    .history-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .history-head strong {
+      font-size: 0.92rem;
+      color: #f9a8d4;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .history-list {
+      margin: 6px 0;
+      padding-left: 16px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+    }
+
+    .history-list li {
+      margin-bottom: 3px;
+    }
+
+    .history-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .btn-danger {
+      border: 1px solid var(--danger);
+      background: transparent;
+      color: #fca5a5;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .backup-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 18px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Treino C.V</h1>
+      <p>Ficha 5x • 30–40 min • Proteção Articular • Offline</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-treino" onclick="switchTab('treino')">Treino do Dia</button>
+      <button class="tab-btn" id="tab-historico" onclick="switchTab('historico')">Histórico Mensal</button>
+    </div>
+
+    <!-- ABA TREINO -->
+    <section id="view-treino">
+      <div class="days" id="day-buttons"></div>
+
+      <div class="card">
+        <div class="timer-bar">
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);">Cronômetro de descanso</div>
+            <div class="timer-display" id="timer-display">00:00</div>
+          </div>
+          <div class="timer-btns">
+            <button class="btn-sm" onclick="startTimer(45)">45s</button>
+            <button class="btn-sm" onclick="startTimer(60)">60s</button>
+            <button class="btn-sm" onclick="startTimer(75)">75s</button>
+            <button class="btn-sm" onclick="pauseTimer()">Pausar</button>
+            <button class="btn-sm" onclick="resetTimer()">Zerar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="day-title" id="day-title"></h2>
+        <div id="exercises-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="range-row">
+          <span>Dor no joelho hoje (0 a 10)</span>
+          <span id="pain-value">0 / 10</span>
+        </div>
+        <input type="range" id="pain-slider" min="0" max="10" value="0" oninput="updatePain(this.value)" />
+        <div class="pain-alert" id="pain-alert">
+          Atenção: dor acima de 4/10. Reduza a amplitude/carga ou interrompa o exercício que causar incômodo.
+        </div>
+
+        <label for="notes-input" style="display:block;margin-top:12px;font-size:0.85rem;color:var(--muted);">
+          Observações / ajustes de carga
+        </label>
+        <textarea id="notes-input" placeholder="Ex.: Subir carga no próximo treino, joelho tranquilo..."></textarea>
+
+        <button class="btn-primary" onclick="saveWorkout()">Salvar Treino no Histórico</button>
+        <div class="status-msg" id="save-status"></div>
+      </div>
+    </section>
+
+    <!-- ABA HISTÓRICO -->
+    <section id="view-historico" class="hidden">
+      <div class="card">
+        <label for="month-filter" style="display:block;font-size:0.85rem;color:var(--muted);margin-bottom:6px;">
+          Filtrar por mês
+        </label>
+        <input type="month" id="month-filter" onchange="renderHistory()" />
+
+        <div class="backup-row">
+          <button class="btn-sm" onclick="exportBackup()">Exportar Backup (JSON)</button>
+          <button class="btn-sm" onclick="document.getElementById('import-file').click()">Importar Backup</button>
+          <input type="file" id="import-file" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="history-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'treino_cv_offline_v1';
+
+    const WORKOUTS = {
+      1: {
+        short: 'Dia 1',
+        title: 'Dia 1 — Glúteos (Ênfase Máxima) & Posteriores',
+        exercises: [
+          { id: 'd1_e1', name: 'Elevação Pélvica (Máquina ou Barra)', meta: '4x10–12 • Descanso 75s', unit: 'kg' },
+          { id: 'd1_e2', name: 'Cadeira Flexora', meta: '3x10–12 • Descanso 60s', unit: 'kg' },
+          { id: 'd1_e3', name: 'Glúteo Coice na Polia Baixa', meta: '3x12–15 • Descanso 45s', unit: 'kg' },
+          { id: 'd1_e4', name: 'Cadeira Abdutora', meta: '3x15 • Descanso 45s', unit: 'kg' }
+        ]
+      },
+      2: {
+        short: 'Dia 2',
+        title: 'Dia 2 — Superiores (Costas, Ombros & Tríceps)',
+        exercises: [
+          { id: 'd2_e1', name: 'Puxada Alta Aberta', meta: '4x10–12 • Descanso 60s', unit: 'kg' },
+          { id: 'd2_e2', name: 'Remada Baixa Sentada', meta: '3x10–12 • Descanso 60s', unit: 'kg' },
+          { id: 'd2_e3', name: 'Elevação Lateral com Halteres (Sentada)', meta: '4x12–15 • Descanso 45s', unit: 'kg' },
+          { id: 'd2_e4', name: 'Tríceps Corda na Polia', meta: '3x12–15 • Descanso 45s', unit: 'kg' }
+        ]
+      },
+      3: {
+        short: 'Dia 3',
+        title: 'Dia 3 — Quadríceps (Proteção Articular) & Glúteo Médio',
+        exercises: [
+          { id: 'd3_e1', name: 'Leg Press 45° ou Horizontal (pés altos, até 90°)', meta: '4x10–12 • Descanso 75s', unit: 'kg' },
+          { id: 'd3_e2', name: 'Cadeira Extensora (amplitude curta/controlada)', meta: '3x12–15 • Descanso 60s', unit: 'kg' },
+          { id: 'd3_e3', name: 'Agachamento Sumô (Smith ou Halter, amplitude segura)', meta: '3x10–12 • Descanso 60s', unit: 'kg' },
+          { id: 'd3_e4', name: 'Abdução de Quadril na Polia (em pé)', meta: '3x15 • Descanso 45s', unit: 'kg' }
+        ]
+      },
+      4: {
+        short: 'Dia 4',
+        title: 'Dia 4 — Superiores (Ombros, Costas & Core)',
+        exercises: [
+          { id: 'd4_e1', name: 'Desenvolvimento com Halteres (Sentada)', meta: '3x10–12 • Descanso 60s', unit: 'kg' },
+          { id: 'd4_e2', name: 'Puxada Triângulo (Pegada Neutra)', meta: '3x10–12 • Descanso 60s', unit: 'kg' },
+          { id: 'd4_e3', name: 'Crucifixo Inverso na Máquina ou Polia', meta: '3x12–15 • Descanso 45s', unit: 'kg' },
+          { id: 'd4_e4', name: 'Prancha Abdominal Isométrica', meta: '3x30–40s • Descanso 45s', unit: 's' }
+        ]
+      },
+      5: {
+        short: 'Dia 5',
+        title: 'Dia 5 — Posteriores (Ênfase Máxima) & Glúteos',
+        exercises: [
+          { id: 'd5_e1', name: 'Mesa Flexora', meta: '4x10–12 • Descanso 60s', unit: 'kg' },
+          { id: 'd5_e2', name: 'Stiff com Halteres ou Barra (joelhos semiflexionados)', meta: '4x10–12 • Descanso 75s', unit: 'kg' },
+          { id: 'd5_e3', name: 'Elevação Pélvica Unilateral ou B-Stance', meta: '3x10 (cada) • Descanso 60s', unit: 'kg' },
+          { id: 'd5_e4', name: 'Cadeira Abdutora (tronco inclinado)', meta: '3x15 • Descanso 45s', unit: 'kg' }
+        ]
+      }
+    };
+
+    let currentDay = 1;
+    let timerInterval = null;
+    let timerSeconds = 0;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { history: [], lastLoads: {} };
+        const parsed = JSON.parse(raw);
+        return {
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          lastLoads: parsed.lastLoads && typeof parsed.lastLoads === 'object' ? parsed.lastLoads : {}
+        };
+      } catch (e) {
+        return { history: [], lastLoads: {} };
+      }
+    }
+
+    function saveData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        alert('Não foi possível salvar no armazenamento local do navegador.');
+      }
+    }
+
+    function switchTab(tab) {
+      const isTreino = tab === 'treino';
+      document.getElementById('tab-treino').classList.toggle('active', isTreino);
+      document.getElementById('tab-historico').classList.toggle('active', !isTreino);
+      document.getElementById('view-treino').classList.toggle('hidden', !isTreino);
+      document.getElementById('view-historico').classList.toggle('hidden', isTreino);
+      if (!isTreino) renderHistory();
+    }
+
+    function renderDayButtons() {
+      const container = document.getElementById('day-buttons');
+      container.innerHTML = '';
+      for (let d = 1; d <= 5; d++) {
+        const btn = document.createElement('button');
+        btn.className = 'day-btn' + (d === currentDay ? ' active' : '');
+        btn.textContent = WORKOUTS[d].short;
+        btn.onclick = () => {
+          currentDay = d;
+          document.getElementById('save-status').textContent = '';
+          renderDayButtons();
+          renderExercises();
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    function renderExercises() {
+      const data = loadData();
+      const workout = WORKOUTS[currentDay];
+      document.getElementById('day-title').textContent = workout.title;
+
+      const list = document.getElementById('exercises-list');
+      list.innerHTML = '';
+
+      workout.exercises.forEach((ex) => {
+        const lastVal = data.lastLoads[ex.id] ?? '';
+        const div = document.createElement('div');
+        div.className = 'exercise';
+        div.id = 'card_' + ex.id;
+
+        div.innerHTML = `
+          <label class="ex-top">
+            <input type="checkbox" id="chk_${ex.id}" onchange="toggleDone('${ex.id}')" />
+            <div>
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-meta">${ex.meta}</div>
+            </div>
+          </label>
+          <div class="ex-input-row">
+            <label for="load_${ex.id}">${ex.unit === 's' ? 'Tempo (s)' : 'Carga (kg)'}</label>
+            <input type="number" step="0.5" min="0" id="load_${ex.id}" value="${lastVal}" placeholder="0" />
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function toggleDone(id) {
+      const checked = document.getElementById('chk_' + id).checked;
+      document.getElementById('card_' + id).classList.toggle('done', checked);
+    }
+
+    function updatePain(val) {
+      document.getElementById('pain-value').textContent = val + ' / 10';
+      document.getElementById('pain-alert').style.display = Number(val) >= 5 ? 'block' : 'none';
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return m + ':' + s;
+    }
+
+    function startTimer(sec) {
+      clearInterval(timerInterval);
+      timerSeconds = sec;
+      document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerSeconds = 0;
+          document.getElementById('timer-display').textContent = '00:00';
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          return;
+        }
+        document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerSeconds = 0;
+      document.getElementById('timer-display').textContent = '00:00';
+    }
+
+    function saveWorkout() {
+      const data = loadData();
+      const workout = WORKOUTS[currentDay];
+      const now = new Date();
+      const yearMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      const dateStr = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      const items = workout.exercises.map((ex) => {
+        const done = document.getElementById('chk_' + ex.id).checked;
+        const loadRaw = document.getElementById('load_' + ex.id).value.trim();
+        if (loadRaw !== '') data.lastLoads[ex.id] = loadRaw;
+        return {
+          id: ex.id,
+          name: ex.name,
+          unit: ex.unit,
+          done,
+          load: loadRaw || '-'
+        };
+      });
+
+      const entry = {
+        id: Date.now(),
+        day: currentDay,
+        title: workout.title,
+        yearMonth,
+        dateStr,
+        pain: Number(document.getElementById('pain-slider').value),
+        notes: document.getElementById('notes-input').value.trim(),
+        items
+      };
+
+      data.history.unshift(entry);
+      saveData(data);
+
+      document.getElementById('notes-input').value = '';
+      document.getElementById('pain-slider').value = 0;
+      updatePain(0);
+      document.getElementById('save-status').textContent = 'Treino salvo no histórico mensal!';
+      setTimeout(() => { document.getElementById('save-status').textContent = ''; }, 3000);
+    }
+
+    function renderHistory() {
+      const data = loadData();
+      const filterMonth = document.getElementById('month-filter').value;
+      const list = document.getElementById('history-list');
+      list.innerHTML = '';
+
+      const filtered = filterMonth
+        ? data.history.filter((h) => h.yearMonth === filterMonth)
+        : data.history;
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty">Nenhum treino registrado neste mês.</div>';
+        return;
+      }
+
+      filtered.forEach((h) => {
+        const card = document.createElement('div');
+        card.className = 'history-item';
+
+        const exHtml = h.items.map((it) => {
+          const mark = it.done ? '✓' : '○';
+          const loadText = it.load !== '-' ? `${it.load} ${it.unit}` : 'sem carga';
+          return `<li>${mark} ${it.name} — <strong>${loadText}</strong></li>`;
+        }).join('');
+
+        const notesHtml = h.notes ? `<div style="font-size:0.82rem;color:var(--muted);margin-top:6px;">Obs.: ${h.notes}</div>` : '';
+
+        card.innerHTML = `
+          <div class="history-head">
+            <strong>${h.title}</strong>
+            <span class="badge">${h.dateStr}</span>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Dor no joelho: <strong>${h.pain}/10</strong></div>
+          <ul class="history-list">${exHtml}</ul>
+          ${notesHtml}
+          <div class="history-actions">
+            <button class="btn-danger" onclick="deleteEntry(${h.id})">Excluir</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function deleteEntry(id) {
+      if (!confirm('Deseja excluir este registro do histórico?')) return;
+      const data = loadData();
+      data.history = data.history.filter((h) => h.id !== id);
+      saveData(data);
+      renderHistory();
+    }
+
+    function exportBackup() {
+      const data = loadData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'treino-cv-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.history)) throw new Error('Formato inválido');
+          saveData({
+            history: parsed.history,
+            lastLoads: parsed.lastLoads || {}
+          });
+          renderHistory();
+          renderExercises();
+          alert('Backup importado com sucesso!');
+        } catch (err) {
+          alert('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Inicialização
+    (function init() {
+      const now = new Date();
+      document.getElementById('month-filter').value =
+        now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      renderDayButtons();
+      renderExercises();
+    })();
+  </script>
+</body>
+</html>
